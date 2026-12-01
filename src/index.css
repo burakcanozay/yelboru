@@ -17,7 +17,8 @@
     font-family: var(--font-sans);
     font-optical-sizing: auto;
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px));
+    -webkit-text-size-adjust: 100%;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -26,6 +27,11 @@
 
   h1, h2 {
     text-wrap: balance;
+  }
+
+  /* Eliminate 300ms tap delay on mobile touch devices */
+  :is(a, button, [role="button"], [role="tab"]) {
+    touch-action: manipulation;
   }
 
   /* Unified sharp keyboard focus ring across all interactive elements */
@@ -63,6 +69,14 @@
   }
 }
 
+/* Safe-area notch / Dynamic Island helpers */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 /* Whisper-faint technical grid solely for CAD schematics */
 .bg-cad-grid {
   background-image:
@@ -82,9 +96,11 @@
   transition: filter 500ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease;
 }
 
-.group:hover .media-editorial,
-.media-editorial:hover {
-  filter: grayscale(15%) sepia(4%) contrast(1.03) brightness(0.98);
+@media (hover: hover) {
+  .group:hover .media-editorial,
+  .media-editorial:hover {
+    filter: grayscale(15%) sepia(4%) contrast(1.03) brightness(0.98);
+  }
 }
 
 .media-editorial-clear {
@@ -110,7 +126,19 @@
   display: none;
 }
 
-/* Left-to-right 1px hairline underline micro-interaction (GPU transform only) */
+/* Subtle right-edge scroll hint on narrow mobile viewports */
+.tab-scroll-mask {
+  mask-image: linear-gradient(to right, #000000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000000 88%, transparent 100%);
+}
+@media (min-width: 640px) {
+  .tab-scroll-mask {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}
+
+/* Left-to-right 1px hairline underline micro-interaction (guarded against sticky touch hover) */
 .link-hairline {
   position: relative;
 }
@@ -126,7 +154,11 @@
   transform-origin: left center;
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.link-hairline:hover::after,
+@media (hover: hover) {
+  .link-hairline:hover::after {
+    transform: scaleX(1);
+  }
+}
 .link-hairline:focus-visible::after {
   transform: scaleX(1);
 }

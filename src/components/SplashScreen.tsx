@@ -25,7 +25,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
       }}
       role="presentation"
       aria-label="Yelbörü açılış ekranı"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#000000] transition-opacity duration-500 ease-out cursor-pointer ${
+      className={`pt-safe pb-safe fixed inset-0 z-[100] flex h-[100dvh] flex-col items-center justify-center bg-[#000000] transition-opacity duration-500 ease-out cursor-pointer touch-manipulation ${
         fading ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >

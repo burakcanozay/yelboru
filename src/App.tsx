@@ -1,10 +1,12 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
+import { SiteDataProvider } from './context/SiteDataContext';
 import { SplashScreen } from './components/SplashScreen';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { MetricsBand } from './components/MetricsBand';
 import { AboutSection } from './components/AboutSection';
+import { UpdatesSection } from './components/UpdatesSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { TechnologyBento } from './components/TechnologyBento';
 import { TeamSection } from './components/TeamSection';
@@ -12,9 +14,19 @@ import { MediaGallery } from './components/MediaGallery';
 import { SponsorsSection } from './components/SponsorsSection';
 import { ContactFooter, type ContactSubjectValue } from './components/ContactFooter';
 
+const AdminApp = React.lazy(() => import('./admin/AdminApp'));
+
 const SPLASH_STORAGE_KEY = 'yelboru_splash_seen';
 
-const AppContent: React.FC = () => {
+function checkIsAdminHash(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.location.hash === '#/yelboruadmingiris' ||
+    window.location.hash.startsWith('#/yelboruadmingiris/')
+  );
+}
+
+const PublicSite: React.FC = () => {
   const { lang } = useLanguage();
   const [showSplash, setShowSplash] = useState<boolean>(() => {
     try {
@@ -54,7 +66,7 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#000000] text-[#d9d0bf]">
+    <div className="relative min-h-[100dvh] overflow-x-clip bg-[#000000] text-[#d9d0bf]">
       {/* Keyboard Accessibility Skip-to-Content Link */}
       <a
         href="#main-content"
@@ -81,6 +93,7 @@ const AppContent: React.FC = () => {
         />
         <MetricsBand />
         <AboutSection />
+        <UpdatesSection />
         <ProjectsSection />
         <TechnologyBento />
         <TeamSection />
@@ -93,10 +106,40 @@ const AppContent: React.FC = () => {
   );
 };
 
+const AppRouter: React.FC = () => {
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(checkIsAdminHash);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setIsAdminRoute(checkIsAdminHash());
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  if (isAdminRoute) {
+    return (
+      <Suspense
+        fallback={
+          <div className="flex min-h-[100dvh] items-center justify-center bg-[#000000] font-mono text-xs uppercase tracking-[0.2em] text-[#d9d0bf]/60">
+            YELBÖRÜ // YÖNETİM PANELİ YÜKLENİYOR...
+          </div>
+        }
+      >
+        <AdminApp />
+      </Suspense>
+    );
+  }
+
+  return <PublicSite />;
+};
+
 export const App: React.FC = () => {
   return (
     <LanguageProvider>
-      <AppContent />
+      <SiteDataProvider>
+        <AppRouter />
+      </SiteDataProvider>
     </LanguageProvider>
   );
 };

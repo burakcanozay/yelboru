@@ -65,20 +65,45 @@ export interface TechDomain {
   metrics: { label: LocalizedText; value: string }[];
 }
 
-export type DepartmentKey = 'all' | 'mechanical' | 'avionics' | 'software' | 'management';
+export type DepartmentKey = string;
+
+export interface DepartmentItem {
+  key: string;
+  label: LocalizedText;
+}
 
 export interface TeamMember {
   id: string;
   name: string;
   initials: string;
   callsign: string;
-  department: Exclude<DepartmentKey, 'all'>;
+  department: string;
   role: LocalizedText;
   specialty: LocalizedText;
   linkedin: string;
   github?: string;
   /** Ekip üyesi portresi (3:4 dikey kadraj önerilir). Örn: './images/team/kerem-alparslan.jpg' */
   photoUrl?: string;
+}
+
+export interface AnnouncementItem {
+  id: string;
+  date: string;
+  category: LocalizedText;
+  title: LocalizedText;
+  summary: LocalizedText;
+  imageUrl?: string;
+  published: boolean;
+}
+
+export interface ContactMessage {
+  id: string;
+  created_at: string;
+  name: string;
+  email: string;
+  subject: 'sponsorship' | 'membership' | 'general';
+  message: string;
+  read: boolean;
 }
 
 export interface MediaGalleryItem {
@@ -868,7 +893,61 @@ export const siteData = {
       ],
       downloadButton: { tr: 'Sponsorluk Dosyasını İndir', en: 'Download Sponsorship Deck' },
       contactButton: { tr: 'Sponsorluk Görüşmesi Planla', en: 'Schedule Partner Call' },
+      /** Yüklenen gerçek Sponsorluk PDF dosyası URL'si (Admin panelinden güncellenebilir) */
+      deckPdfUrl: '' as string | undefined,
     },
+  },
+
+  updatesSection: {
+    eyebrow: { tr: 'Güncellemeler & Duyurular', en: 'Updates & Dispatches' },
+    title: { tr: 'Sahadan Son Gelişmeler', en: 'Latest From the Field' },
+    items: [
+      {
+        id: 'upd-2026-01',
+        date: '2026-10-18',
+        category: { tr: 'Test Uçuşu', en: 'Flight Test' },
+        title: {
+          tr: 'YELBÖRÜ V-03 Bozkurt 18 Knot Yan Rüzgar Geçiş Testini Tamamladı',
+          en: 'YELBÖRÜ V-03 Bozkurt Completes 18-Knot Crosswind Transition Test',
+        },
+        summary: {
+          tr: 'Hezarfen sahasında gerçekleştirilen 42. test uçuşunda 35 m irtifada tam otonom hover-seyir geçişi ve 95 dakikalık görev profili doğrulandı.',
+          en: 'During flight test #42 at Hezarfen Airfield, autonomous hover-to-cruise transition at 35 m AGL and our 95-minute endurance envelope were verified.',
+        },
+        imageUrl: '',
+        published: true,
+      },
+      {
+        id: 'upd-2026-02',
+        date: '2026-09-24',
+        category: { tr: 'Ekip Alımı', en: 'Recruitment' },
+        title: {
+          tr: '2026–2027 Sezonu Alt Takım Başvuruları Açıldı',
+          en: '2026–2027 Season Sub-Team Applications Now Open',
+        },
+        summary: {
+          tr: 'Mekanik, Aviyonik, Otonomi Yazılımı ve Kurumsal İlişkiler alt takımlarımız için yeni dönem mühendislik adayları başvurularını iletişim bölümünden iletebilir.',
+          en: 'Engineering candidates for Mechanical, Avionics, Autonomy Software, and Partnerships sub-teams may submit their applications via the contact section.',
+        },
+        imageUrl: '',
+        published: true,
+      },
+      {
+        id: 'upd-2026-03',
+        date: '2026-08-30',
+        category: { tr: 'Yarışma', en: 'Competition' },
+        title: {
+          tr: 'SUAS & TEKNOFEST Ön Tasarım Raporu Taslağı',
+          en: 'SUAS & TEKNOFEST Preliminary Design Review Draft',
+        },
+        summary: {
+          tr: 'Tilt-Rotor T-02 Alperen platformunun rüzgar tüneli ve aktüatör tork verileri ön inceleme raporuna eklendi.',
+          en: 'Wind tunnel coefficients and actuator torque curves for Tilt-Rotor T-02 Alperen have been compiled into the PDR draft.',
+        },
+        imageUrl: '',
+        published: false,
+      },
+    ] as AnnouncementItem[],
   },
 
   contactSection: {
@@ -919,3 +998,5 @@ export const siteData = {
     },
   },
 };
+
+export type SiteData = typeof siteData;

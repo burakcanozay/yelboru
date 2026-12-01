@@ -148,7 +148,7 @@ export const AircraftBlueprint: React.FC<AircraftBlueprintProps> = ({
           viewBox="0 0 600 350"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="h-[260px] w-full sm:h-[320px]"
+          className="h-auto min-h-[205px] w-full sm:h-[320px]"
           aria-label={`${code} teknik çizimi`}
         >
           <line x1="300" y1="16" x2="300" y2="334" stroke="rgba(217,208,191,0.1)" strokeDasharray="5 6" />
@@ -348,6 +348,8 @@ export const AircraftBlueprint: React.FC<AircraftBlueprintProps> = ({
                   }}
                   style={{ cursor: 'pointer', outline: 'none' }}
                 >
+                  {/* Invisible enlarged touch hit target for mobile fingers */}
+                  <circle cx={pt.x} cy={pt.y} r="24" fill="transparent" />
                   {isSelected && (
                     <circle
                       cx={pt.x}
@@ -384,15 +386,15 @@ export const AircraftBlueprint: React.FC<AircraftBlueprintProps> = ({
         </svg>
       </div>
 
-      {/* Single-Line Interactive Subsystem Readout Strip */}
+      {/* Interactive Subsystem Readout Strip (Mobile-Safe 44x44px Selector Buttons) */}
       {showSystems && (
-        <div className="border-t border-[#d9d0bf]/15 bg-[#000000]/75 px-5 py-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div key={activePoint.id} className="tab-fade-in flex items-baseline gap-3">
-              <span className="font-mono tabular-nums text-xs text-[#ece6db]">
+        <div className="border-t border-[#d9d0bf]/15 bg-[#000000]/80 px-4 py-4 sm:px-5">
+          <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div key={activePoint.id} className="tab-fade-in flex min-w-0 items-baseline gap-3">
+              <span className="shrink-0 font-mono tabular-nums text-xs text-[#ece6db]">
                 {activePoint.num}
               </span>
-              <div>
+              <div className="min-w-0 break-words leading-relaxed">
                 <span className="text-xs font-medium text-[#ece6db]">
                   {t(activePoint.title, lang)}
                 </span>
@@ -403,7 +405,7 @@ export const AircraftBlueprint: React.FC<AircraftBlueprintProps> = ({
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-2">
               {points.map((pt) => {
                 const isSelected = pt.id === activePoint.id;
                 return (
@@ -411,7 +413,7 @@ export const AircraftBlueprint: React.FC<AircraftBlueprintProps> = ({
                     key={pt.id}
                     type="button"
                     onClick={() => setActivePointId(pt.id)}
-                    className={`border px-2 py-1 font-mono tabular-nums text-[10px] transition-colors duration-200 cursor-pointer ${
+                    className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center border font-mono tabular-nums text-[11px] transition-colors duration-200 cursor-pointer touch-manipulation sm:min-h-[34px] sm:min-w-[34px] sm:text-[10px] ${
                       isSelected
                         ? 'border-[#d9d0bf] bg-[#d9d0bf] text-[#000000] font-medium'
                         : 'border-[#d9d0bf]/20 text-[#d9d0bf]/55 hover:border-[#d9d0bf]/50 hover:text-[#ece6db]'

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Play, X } from 'lucide-react';
-import { siteData, t, type MediaGalleryItem } from '../data/siteData';
+import { t, type MediaGalleryItem } from '../data/siteData';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteData } from '../context/SiteDataContext';
 import { MediaTelemetryVisual } from './AircraftSchematics';
 import { ScrollReveal } from './ScrollReveal';
 
@@ -36,6 +37,7 @@ function isDirectVideoUrl(url: string): boolean {
 
 export const MediaGallery: React.FC = () => {
   const { lang } = useLanguage();
+  const { data } = useSiteData();
   const [filter, setFilter] = useState<'all' | 'video' | 'photo'>('all');
   const [activeItem, setActiveItem] = useState<MediaGalleryItem | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
@@ -57,21 +59,22 @@ export const MediaGallery: React.FC = () => {
 
   useEffect(() => {
     if (!activeItem) return;
+    const prevOverflow = document.body.style.overflow;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeModal();
     };
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [activeItem]);
 
   const items =
     filter === 'all'
-      ? siteData.gallerySection.items
-      : siteData.gallerySection.items.filter((i) => i.type === filter);
+      ? data.gallerySection.items
+      : data.gallerySection.items.filter((i) => i.type === filter);
 
   const renderModalMedia = (item: MediaGalleryItem) => {
     const rawMedia = item.mediaUrl?.trim();
@@ -134,21 +137,21 @@ export const MediaGallery: React.FC = () => {
   return (
     <section
       id="galeri"
-      className="border-t border-[#d9d0bf]/15 bg-[#000000] py-28 sm:py-36"
+      className="border-t border-[#d9d0bf]/15 bg-[#000000] py-16 sm:py-24 lg:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
-          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
+          <div className="flex flex-col justify-between gap-6 sm:gap-8 lg:flex-row lg:items-end">
+            <div className="min-w-0 max-w-2xl">
               <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#d9d0bf]/50">
                 {lang === 'tr' ? 'Saha Arşivi' : 'Field Archive'}
               </p>
-              <h2 className="mt-4 font-display text-3xl font-medium leading-[1.1] tracking-[-0.03em] text-[#ece6db] sm:text-4xl lg:text-[44px]">
-                {t(siteData.gallerySection.title, lang)}
+              <h2 className="mt-4 break-words font-display text-[28px] font-medium leading-[1.12] tracking-[-0.03em] text-[#ece6db] sm:text-4xl lg:text-[44px]">
+                {t(data.gallerySection.title, lang)}
               </h2>
             </div>
 
-            <div className="no-scrollbar flex max-w-full flex-nowrap gap-6 overflow-x-auto whitespace-nowrap border-b border-[#d9d0bf]/15">
+            <div className="no-scrollbar tab-scroll-mask flex max-w-full flex-nowrap gap-6 overflow-x-auto whitespace-nowrap border-b border-[#d9d0bf]/15 pr-6 sm:pr-0">
               {(
                 [
                   { key: 'all', tr: 'Tümü', en: 'All' },
@@ -162,7 +165,7 @@ export const MediaGallery: React.FC = () => {
                     key={tab.key}
                     type="button"
                     onClick={() => setFilter(tab.key)}
-                    className={`relative shrink-0 pb-3 text-xs font-medium uppercase tracking-[0.16em] transition-colors duration-200 cursor-pointer ${
+                    className={`relative inline-flex min-h-[44px] shrink-0 items-center pb-2 text-xs font-medium uppercase tracking-[0.16em] transition-colors duration-200 cursor-pointer touch-manipulation ${
                       isSelected
                         ? 'text-[#ece6db]'
                         : 'text-[#d9d0bf]/45 hover:text-[#d9d0bf]'
@@ -182,7 +185,7 @@ export const MediaGallery: React.FC = () => {
         {/* Asymmetric Editorial Spread */}
         <div
           key={filter}
-          className="tab-fade-in mt-14 grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3"
+          className="tab-fade-in mt-10 grid grid-cols-1 gap-x-8 gap-y-10 sm:mt-14 sm:gap-y-12 md:grid-cols-2 lg:grid-cols-3"
         >
           {items.map((item, idx) => {
             const isFeatured = idx === 0;
@@ -208,7 +211,7 @@ export const MediaGallery: React.FC = () => {
                   tabIndex={0}
                   role="button"
                   aria-label={t(item.title, lang)}
-                  className="group flex h-full cursor-pointer flex-col focus:outline-none focus-visible:ring-1 focus-visible:ring-[#d9d0bf]"
+                  className="group flex h-full cursor-pointer flex-col touch-manipulation focus:outline-none focus-visible:ring-1 focus-visible:ring-[#d9d0bf]"
                 >
                   <div
                     className={`relative w-full overflow-hidden border border-[#d9d0bf]/15 bg-[#050505] transition-colors duration-200 group-hover:border-[#d9d0bf]/40 ${
@@ -243,8 +246,8 @@ export const MediaGallery: React.FC = () => {
                   </div>
 
                   <div className="mt-4 flex flex-1 flex-col justify-between border-b border-[#d9d0bf]/12 pb-5">
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#d9d0bf]/45">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-[#d9d0bf]/45">
                         <span>
                           <span className="font-mono tabular-nums">{item.date}</span> · {item.location}
                         </span>
@@ -254,8 +257,8 @@ export const MediaGallery: React.FC = () => {
                       </div>
 
                       <h3
-                        className={`mt-2.5 font-display font-medium leading-snug tracking-[-0.02em] text-[#ece6db] transition-opacity duration-200 group-hover:opacity-85 ${
-                          isFeatured ? 'text-xl sm:text-2xl' : 'text-base'
+                        className={`mt-2.5 break-words font-display font-medium leading-snug tracking-[-0.02em] text-[#ece6db] transition-opacity duration-200 group-hover:opacity-85 ${
+                          isFeatured ? 'text-lg sm:text-2xl' : 'text-base'
                         }`}
                       >
                         {t(item.title, lang)}
@@ -263,7 +266,7 @@ export const MediaGallery: React.FC = () => {
 
                       <p
                         className={`mt-2 leading-[1.65] text-[#d9d0bf]/70 ${
-                          isFeatured ? 'max-w-[58ch] text-[15px]' : 'text-[13px]'
+                          isFeatured ? 'max-w-[58ch] text-[14.5px] sm:text-[15px]' : 'text-[13px]'
                         }`}
                       >
                         {t(item.description, lang)}
@@ -277,10 +280,10 @@ export const MediaGallery: React.FC = () => {
         </div>
       </div>
 
-      {/* Smooth Fade + Scale Editorial Inspection Modal (Supports Photo, MP4, YouTube & Fallback) */}
+      {/* Scrollable Mobile-Safe Modal (max-h-90dvh + 44x44px Close Target) */}
       {activeItem && (
         <div
-          className={`fixed inset-0 z-50 flex items-center justify-center bg-[#000000]/92 p-4 backdrop-blur-sm transition-opacity duration-200 ease-out ${
+          className={`fixed inset-0 z-50 flex items-center justify-center bg-[#000000]/92 p-3 backdrop-blur-sm transition-opacity duration-200 ease-out sm:p-4 ${
             modalVisible ? 'opacity-100' : 'opacity-0'
           }`}
           onClick={closeModal}
@@ -289,19 +292,19 @@ export const MediaGallery: React.FC = () => {
           aria-labelledby="modal-flight-title"
         >
           <div
-            className={`w-full max-w-3xl border border-[#d9d0bf]/25 bg-[#000000] transition-[opacity,transform] duration-200 ease-out ${
+            className={`max-h-[90dvh] w-full max-w-3xl overflow-y-auto border border-[#d9d0bf]/25 bg-[#000000] transition-[opacity,transform] duration-200 ease-out ${
               modalVisible ? 'scale-100 opacity-100' : 'scale-[0.98] opacity-0'
             }`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#d9d0bf]/15 px-6 py-4">
-              <span className="font-mono tabular-nums text-xs text-[#d9d0bf]/70">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#d9d0bf]/15 bg-[#000000]/95 px-4 py-2.5 backdrop-blur-sm sm:px-6 sm:py-3.5">
+              <span className="truncate pr-3 font-mono tabular-nums text-xs text-[#d9d0bf]/70">
                 {activeItem.aircraft} · {activeItem.date}
               </span>
               <button
                 type="button"
                 onClick={closeModal}
-                className="flex h-8 w-8 items-center justify-center border border-[#d9d0bf]/20 text-[#d9d0bf] transition-colors duration-200 hover:bg-[#d9d0bf] hover:text-[#000000] cursor-pointer"
+                className="flex h-11 w-11 shrink-0 items-center justify-center border border-[#d9d0bf]/20 text-[#d9d0bf] transition-colors duration-200 hover:bg-[#d9d0bf] hover:text-[#000000] cursor-pointer touch-manipulation"
                 aria-label="Kapat"
               >
                 <X className="h-4 w-4" />
@@ -312,16 +315,16 @@ export const MediaGallery: React.FC = () => {
               {renderModalMedia(activeItem)}
             </div>
 
-            <div className="p-6 sm:p-8">
-              <h3 id="modal-flight-title" className="font-display text-xl font-medium text-[#ece6db]">
+            <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:p-8">
+              <h3 id="modal-flight-title" className="break-words font-display text-lg font-medium text-[#ece6db] sm:text-xl">
                 {t(activeItem.title, lang)}
               </h3>
-              <p className="mt-2.5 max-w-[58ch] text-[15px] leading-[1.7] text-[#d9d0bf]/70">
+              <p className="mt-2.5 max-w-[58ch] text-[14.5px] leading-[1.7] text-[#d9d0bf]/70 sm:text-[15px]">
                 {t(activeItem.description, lang)}
               </p>
 
               <div className="mt-6 grid grid-cols-2 divide-y divide-[#d9d0bf]/15 border-t border-[#d9d0bf]/15 pt-4 text-xs sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-                <div className="py-2 sm:py-0 sm:pr-4">
+                <div className="py-2 pr-3 sm:py-0 sm:pr-4">
                   <span className="block text-[10px] uppercase tracking-[0.16em] text-[#d9d0bf]/45">
                     {lang === 'tr' ? 'Tarih' : 'Date'}
                   </span>
@@ -337,7 +340,7 @@ export const MediaGallery: React.FC = () => {
                     {activeItem.altitude}
                   </span>
                 </div>
-                <div className="py-2 sm:px-4 sm:py-0">
+                <div className="py-2 pr-3 sm:px-4 sm:py-0">
                   <span className="block text-[10px] uppercase tracking-[0.16em] text-[#d9d0bf]/45">
                     {lang === 'tr' ? 'Koşul' : 'Condition'}
                   </span>
@@ -349,7 +352,7 @@ export const MediaGallery: React.FC = () => {
                   <span className="block text-[10px] uppercase tracking-[0.16em] text-[#d9d0bf]/45">
                     {lang === 'tr' ? 'Saha' : 'Site'}
                   </span>
-                  <span className="mt-1 block text-[#d9d0bf]">{activeItem.location}</span>
+                  <span className="mt-1 block break-words text-[#d9d0bf]">{activeItem.location}</span>
                 </div>
               </div>
             </div>

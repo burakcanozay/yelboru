@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
-import { siteData, t } from '../data/siteData';
+import { t } from '../data/siteData';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteData } from '../context/SiteDataContext';
 import { YelboruLogo } from './YelboruLogo';
 
 interface NavbarProps {
@@ -10,6 +11,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onSelectSponsorCta }) => {
   const { lang, toggleLang } = useLanguage();
+  const { data } = useSiteData();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
   const [scrollProgress, setScrollProgress] = useState<number>(0);
@@ -24,7 +26,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectSponsorCta }) => {
       const ratio = docHeight > 0 ? Math.min(Math.max(window.scrollY / docHeight, 0), 1) : 0;
       setScrollProgress(ratio);
 
-      const offsets = siteData.navNavigation
+      const offsets = data.navNavigation
         .map((item) => {
           const el = document.getElementById(item.id);
           if (!el) return null;
@@ -52,10 +54,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectSponsorCta }) => {
       window.removeEventListener('resize', handleScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [data.navNavigation]);
 
   useEffect(() => {
     if (!mobileOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMobileOpen(false);
@@ -70,6 +75,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectSponsorCta }) => {
     window.addEventListener('keydown', handleKeyDown);
     document.addEventListener('mousedown', handlePointerDown);
     return () => {
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('mousedown', handlePointerDown);
     };
@@ -86,9 +92,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectSponsorCta }) => {
   return (
     <header
       ref={headerRef}
-      className="fixed inset-x-0 top-0 z-50 border-b border-[#d9d0bf]/15 bg-[#000000]/92 backdrop-blur-md"
+      className="pt-safe fixed inset-x-0 top-0 z-50 border-b border-[#d9d0bf]/15 bg-[#000000]/94 backdrop-blur-md"
     >
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Left: Free-Floating Sand Wolf Silhouette + Wordmark */}
         <a
           href="#hero"
@@ -97,15 +103,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectSponsorCta }) => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
             setMobileOpen(false);
           }}
-          className="focus:outline-none focus-visible:ring-1 focus-visible:ring-[#d9d0bf]"
+          className="inline-flex min-h-[44px] items-center touch-manipulation focus:outline-none focus-visible:ring-1 focus-visible:ring-[#d9d0bf]"
           aria-label="Yelbörü Ana Sayfa"
         >
           <YelboruLogo />
         </a>
 
-        {/* Center: Breathing 5-Link Editorial Navigation */}
-        <nav aria-label="Ana Menü" className="hidden lg:flex h-full items-center gap-10">
-          {siteData.navNavigation.map((item) => {
+        {/* Center: Breathing 5-Link Editorial Navigation (Balanced for 1024px Tablets, 13" Laptops & Wide Desktops) */}
+        <nav aria-label="Ana Menü" className="hidden lg:flex h-full items-center gap-6 xl:gap-10">
+          {data.navNavigation.map((item) => {
             const isActive = activeSection === item.id;
             return (
               <a
@@ -115,7 +121,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectSponsorCta }) => {
                   e.preventDefault();
                   handleNavClick(item.id);
                 }}
-                className={`relative flex h-full items-center text-[11px] font-medium uppercase tracking-[0.18em] transition-colors duration-200 ${
+                className={`relative flex h-full shrink-0 items-center text-[11px] font-medium uppercase tracking-[0.16em] xl:tracking-[0.18em] transition-colors duration-200 touch-manipulation ${
                   isActive
                     ? 'text-[#ece6db]'
                     : 'text-[#d9d0bf]/50 hover:text-[#ece6db]'
@@ -136,11 +142,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectSponsorCta }) => {
         </nav>
 
         {/* Right: Quiet TR/EN Switcher + Sharp Cornerless Sponsor CTA */}
-        <div className="hidden lg:flex items-center gap-6">
+        <div className="hidden lg:flex shrink-0 items-center gap-5 xl:gap-6">
           <button
             type="button"
             onClick={toggleLang}
-            className="text-[11px] font-medium tracking-[0.16em] text-[#d9d0bf]/45 transition-colors duration-200 hover:text-[#ece6db] cursor-pointer"
+            className="inline-flex min-h-[44px] items-center px-1 text-[11px] font-medium tracking-[0.16em] text-[#d9d0bf]/45 transition-colors duration-200 hover:text-[#ece6db] cursor-pointer touch-manipulation"
             aria-label="Dil Değiştir / Switch Language"
           >
             <span className={lang === 'tr' ? 'text-[#ece6db]' : ''}>TR</span>
@@ -151,19 +157,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectSponsorCta }) => {
           <button
             type="button"
             onClick={onSelectSponsorCta}
-            className="group inline-flex items-center gap-1.5 rounded-none bg-[#d9d0bf] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#000000] transition-colors duration-200 hover:bg-[#ece6db] cursor-pointer"
+            className="group inline-flex min-h-[40px] items-center gap-1.5 rounded-none bg-[#d9d0bf] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#000000] transition-colors duration-200 hover:bg-[#ece6db] cursor-pointer touch-manipulation"
           >
-            <span>{t(siteData.navCta, lang)}</span>
+            <span>{t(data.navCta, lang)}</span>
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-[2px] group-hover:-translate-y-[2px]" />
           </button>
         </div>
 
-        {/* Mobile Controls */}
-        <div className="flex items-center gap-3 lg:hidden">
+        {/* Mobile & Portrait-Tablet Controls (44x44px Touch Targets) */}
+        <div className="flex items-center gap-2 lg:hidden">
           <button
             type="button"
             onClick={toggleLang}
-            className="text-xs font-medium tracking-[0.14em] text-[#d9d0bf]/55"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-xs font-medium tracking-[0.14em] text-[#d9d0bf]/55 touch-manipulation"
             aria-label="Dil Değiştir"
           >
             <span className={lang === 'tr' ? 'text-[#ece6db]' : ''}>TR</span>
@@ -174,11 +180,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectSponsorCta }) => {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 items-center justify-center border border-[#d9d0bf]/20 text-[#d9d0bf]"
+            className="inline-flex h-11 w-11 items-center justify-center border border-[#d9d0bf]/20 text-[#d9d0bf] touch-manipulation"
             aria-label={mobileOpen ? 'Menüyü Kapat' : 'Menüyü Aç'}
             aria-expanded={mobileOpen}
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
@@ -194,11 +200,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectSponsorCta }) => {
         />
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Scrollable Mobile / Tablet Drawer with Safe-Area Bottom Padding */}
       {mobileOpen && (
-        <div className="border-t border-[#d9d0bf]/15 bg-[#000000] px-4 pb-6 pt-2 lg:hidden">
+        <div className="max-h-[calc(100dvh-72px-env(safe-area-inset-top,0px))] overflow-y-auto border-t border-[#d9d0bf]/15 bg-[#000000] px-4 pt-2 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:px-6 lg:hidden">
           <nav aria-label="Mobil Menü" className="flex flex-col divide-y divide-[#d9d0bf]/12">
-            {siteData.navNavigation.map((item) => {
+            {data.navNavigation.map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <a
@@ -208,8 +214,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectSponsorCta }) => {
                     e.preventDefault();
                     handleNavClick(item.id);
                   }}
-                  className={`py-4 text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-200 ${
-                    isActive ? 'text-[#ece6db]' : 'text-[#d9d0bf]/55 hover:text-[#ece6db]'
+                  className={`flex min-h-[48px] items-center text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-200 touch-manipulation ${
+                    isActive ? 'text-[#ece6db]' : 'text-[#d9d0bf]/60 hover:text-[#ece6db]'
                   }`}
                 >
                   {t(item.label, lang)}
@@ -224,9 +230,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectSponsorCta }) => {
               setMobileOpen(false);
               onSelectSponsorCta();
             }}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-none bg-[#d9d0bf] px-4 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#000000]"
+            className="mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-none bg-[#d9d0bf] px-4 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#000000] touch-manipulation"
           >
-            <span>{t(siteData.navCta, lang)}</span>
+            <span>{t(data.navCta, lang)}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </button>
         </div>
